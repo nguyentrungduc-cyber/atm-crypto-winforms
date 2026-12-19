@@ -66,7 +66,7 @@ partial class MainForm
         statusBar.Items.Add(statusMessage);
         statusBar.Name = "statusBar";
         statusMessage.Name = "statusMessage";
-        statusMessage.Text = "Khung đồ án phần A · Các thuật toán đang chờ triển khai";
+        statusMessage.Text = "Đồ án An toàn mạng máy tính · Phần A";
 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;

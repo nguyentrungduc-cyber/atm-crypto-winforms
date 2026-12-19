@@ -5,5 +5,6 @@ public partial class MainForm : Form
     public MainForm()
     {
         InitializeComponent();
+        playfairTab.Controls.Add(new PlayfairView { Dock = DockStyle.Fill });
     }
 }

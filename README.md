@@ -1,6 +1,6 @@
 # ATM Crypto
 
-Ứng dụng WinForms cho phần A của đồ án An toàn mạng máy tính. Dự án hiện mở được cửa sổ với bốn tab Playfair, RSA, DES và AES. Mỗi thuật toán có một tệp C# để nhóm triển khai.
+Ứng dụng WinForms cho phần A của đồ án An toàn mạng máy tính. Dự án có bốn tab Playfair, RSA, DES và AES. Tab Playfair đã có chức năng mã hóa, giải mã và hiển thị bảng khóa 5×5.
 
 ## Chạy trên Visual Studio
 
@@ -25,10 +25,16 @@ dotnet run --project src/AtmCrypto.WinForms
 
 ## Việc cần làm
 
-- [ ] Playfair: bảng khóa, xử lý cặp ký tự, mã hóa và giải mã.
+- [x] Playfair: bảng khóa, xử lý cặp ký tự, mã hóa và giải mã trên giao diện.
 - [ ] RSA: tạo cặp khóa, mã hóa với khóa công khai và giải mã với khóa riêng.
 - [ ] DES và AES: nhập hoặc sinh khóa, mã hóa và giải mã văn bản.
-- [ ] Nối xử lý của từng thuật toán với các nút trên giao diện.
+- [ ] Nối phần xử lý RSA, DES và AES với các nút trên giao diện.
 - [ ] Kiểm tra ví dụ có kết quả biết trước khi phù hợp và ghi lại kết quả demo.
 
 Xác nhận với giảng viên phạm vi được phép sử dụng thư viện cho RSA, DES và AES trước khi chốt cách triển khai các thuật toán này.
+
+## Thử Playfair
+
+1. Mở tab **Playfair**, bấm **Dùng ví dụ**. Bản mã phải là `BMODZBXDNABEKUDMUIXMMOUVIF`.
+2. Sao chép bản mã trước khi thay nội dung ô **Bản rõ hoặc bản mã**. Dán vào ô đó, giữ nguyên khóa và bấm **Giải mã**.
+3. Kết quả phải là `HIDETHEGOLDINTHETREXESTUMP`. App giữ ký tự đệm để tránh xóa nhầm chữ gốc.
