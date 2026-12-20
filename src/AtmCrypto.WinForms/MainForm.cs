@@ -6,5 +6,6 @@ public partial class MainForm : Form
     {
         InitializeComponent();
         playfairTab.Controls.Add(new PlayfairView { Dock = DockStyle.Fill });
+        rsaTab.Controls.Add(new RsaView { Dock = DockStyle.Fill });
     }
 }
