@@ -36,6 +36,21 @@ Phần xử lý RSA được cài đặt trong `RsaCipher.cs` dựa trên `Syste
 
 Khi demo (ca RS01, RS02): bấm **Dùng ví dụ** để sinh cặp khóa demo mới và mã hóa chuỗi `An toàn mạng`, sau đó bấm **Chuyển kết quả lên** và **Giải mã** để chụp ảnh khôi phục đúng chuỗi tiếng Việt UTF-8. Tiếp theo bấm **Tạo cặp khóa 2048-bit** và bấm **Giải mã** lại để chụp ảnh báo lỗi sai khóa riêng, đồng thời thử chuỗi dài hơn 190 byte để chụp ảnh báo lỗi vượt giới hạn.
 
-## Thiết kế giao diện Playfair và RSA
+## Nội dung DES và AES để đưa vào báo cáo
 
-Form chính (`MainForm`) dùng `TabControl` gồm 4 tab tương ứng với 4 thuật toán. Giao diện từng thuật toán được tách thành các `UserControl` độc lập (`PlayfairView`, `RsaView`) và gắn vào tab trong hàm khởi tạo `MainForm.cs`. Cách tách này giúp hai thành viên làm việc song song mà không xung đột tệp `MainForm.Designer.cs`, đồng thời tách biệt hoàn toàn trạng thái khóa, đầu vào và kết quả giữa các tab.
+DES (*Data Encryption Standard*) và AES (*Advanced Encryption Standard*) là hai thuật toán mã hóa khối đối xứng — cùng một khóa bí mật được dùng cho cả quá trình mã hóa và giải mã:
+
+- **DES**: xử lý khối 64-bit (8 byte) với khóa 64-bit dạng hex (16 ký tự hex, thực dùng 56-bit khóa và 8 bit kiểm tra chẵn lẻ). DES hiện không còn an toàn trước tấn công vét cạn và chỉ được đưa vào ứng dụng với mục đích minh họa học thuật.
+- **AES**: xử lý khối 128-bit (16 byte), hỗ trợ độ dài khóa 128, 192 hoặc 256-bit (tương ứng 32, 48 hoặc 64 ký tự hex), là tiêu chuẩn mã hóa đối xứng phổ biến hiện nay.
+
+Phần xử lý được cài đặt trong `DesCipher.cs`, `AesCipher.cs` và phần dùng chung `SymmetricFormat.cs` dựa trên `System.Security.Cryptography` của .NET 9, nối với giao diện dùng chung `SymmetricView.cs`:
+
+- **Sinh khóa và kiểm tra khóa**: khóa nhập ở dạng chuỗi hex (cho phép có khoảng trắng hoặc dấu `-`). Tab DES sinh khóa bằng `DES.Create().GenerateKey()` và chặn các khóa yếu (`DES.IsWeakKey`) cũng như khóa bán yếu (`DES.IsSemiWeakKey`). Tab AES mặc định sinh khóa AES-256 (32 byte ngẫu nhiên từ `RandomNumberGenerator.GetBytes(32)`) và chấp nhận cả khóa 128/192/256-bit khi người dùng tự nhập.
+- **Chế độ hoạt động và định dạng dữ liệu**: bản rõ được mã hóa UTF-8 (giữ nguyên dấu tiếng Việt), sử dụng chế độ **CBC** (*Cipher Block Chaining*) kết hợp đệm **PKCS7**. Mỗi lần mã hóa sinh một **IV** (*Initialization Vector*) ngẫu nhiên (8 byte cho DES, 16 byte cho AES) rồi ghép vào đầu bản mã theo định dạng `Base64(IV || Ciphertext)`. Nhờ IV ngẫu nhiên, cùng một bản rõ và cùng một khóa sẽ tạo ra bản mã khác nhau ở mỗi lần mã hóa.
+- **Xử lý lỗi**: kiểm tra khóa trống, sai ký tự hex/số ký tự lẻ, sai độ dài khóa, khóa DES yếu/bán yếu, bản rõ trống, bản mã không đúng Base64 hoặc độ dài không hợp lệ (nhỏ hơn `2 × blockBytes` hoặc không chia hết cho `blockBytes`), đồng thời bắt `CryptographicException` và `DecoderFallbackException` (UTF-8 nghiêm ngặt) khi giải mã sai khóa hoặc bản mã bị hỏng.
+- **Kiểm thử chéo với OpenSSL**: bấm **Dùng ví dụ** trên tab DES (`133457799BBCDFF1`, `AAECAwQFBgeyI2rmu435v+Nm3UU7vCnJ`) và tab AES (`000102030405060708090A0B0C0D0E0F`, `AAECAwQFBgcICQoLDA0OD3IHdk7pm7QNta4vtAmm208=`) đều giải mã khôi phục chính xác chuỗi `An toàn mạng`. Sau đó bấm **Chuyển kết quả lên** và **Mã hóa** để chụp ảnh sinh IV ngẫu nhiên, rồi đổi sang khóa khác (tránh chỉ sửa bit chẵn lẻ của DES) và thử **Giải mã** để chụp thông báo lỗi.
+- **Giới hạn**: chế độ CBC thuần không có cơ chế xác thực toàn vẹn (MAC), nên nếu kẻ tấn công chỉnh sửa bit trực tiếp ở phần IV của bản mã nhiều khối, quá trình giải mã vẫn có thể không báo lỗi và tạo ra bản rõ sai lệch. Trong hệ thống thực tế nên dùng chế độ mã hóa có xác thực như **AES-GCM** hoặc kết hợp **CBC + HMAC-SHA256**.
+
+## Thiết kế giao diện ứng dụng
+
+Form chính (`MainForm`) dùng `TabControl` gồm 4 tab tương ứng với 4 thuật toán. Giao diện được tách thành các `UserControl` độc lập (`PlayfairView`, `RsaView` và `SymmetricView` dùng chung cho hai tab DES/AES) và gắn vào tab trong hàm khởi tạo `MainForm.cs`. Cách tách này giúp các thành viên làm việc song song mà không xung đột tệp `MainForm.Designer.cs`, tái sử dụng mã giao diện cho nhóm mã hóa đối xứng, đồng thời tách biệt hoàn toàn trạng thái khóa, đầu vào và kết quả giữa các tab.
