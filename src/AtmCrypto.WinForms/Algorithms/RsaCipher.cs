@@ -3,15 +3,24 @@ using System.Text;
 
 namespace AtmCrypto.WinForms.Algorithms;
 
+
+/*
+ |<------------------------- 1 khối RSA-2048 = 256 byte (2048 bit) ------------------------->|
+ | 0x00   | Seed ngẫu nhiên | lHash (SHA-256) | Đệm 0x00 (PS)    | 0x01   | Bản rõ M         |
+ | 1 byte |     32 byte     |     32 byte     | 0 .. 190 byte    | 1 byte | tối đa 190 byte  | 
+ */
+
+
+// Để gom 4 thông tin của một cặp khóa RSA trả về từ hàm RsaCipher.GenerateKeyPair()
 internal readonly record struct RsaKeyPair(
     string PublicKeyPem,
     string PrivateKeyPem,
-    int KeySizeBits,
+    int KeySizeBits, // Độ dài khóa theo bit (mặc định 2048)
     int MaxPlaintextBytes);
 
 internal static class RsaCipher
 {
-    // Kích thước khóa mặc định 2048 bit (256 byte), an toàn và phổ biến cho RSA hiện nay.
+    // Kích thước khóa mặc định 2048 bit (256 byte)
     internal const int DefaultKeySizeBits = 2048;
 
     // Khóa tối thiểu 1024 bit để đủ chỗ cho phần đệm OAEP-SHA256.

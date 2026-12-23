@@ -1,67 +1,59 @@
-// Cho phép dùng StringBuilder để ghép các cặp chữ thành chuỗi hiển thị.
 using System.Text;
-// Cho phép gọi PlayfairCipher từ thư mục Algorithms.
 using AtmCrypto.WinForms.Algorithms;
 
-// Không gian tên nhóm các lớp giao diện của ứng dụng WinForms.
 namespace AtmCrypto.WinForms;
 
-// Đây là một UserControl có thể đặt vào tab Playfair. internal giới hạn lớp trong dự án. sealed không cho lớp khác kế thừa.
 internal sealed class PlayfairView : UserControl
 {
-    // Khóa cố định được điền khi bấm nút Dùng ví dụ.
     private const string SampleKey = "PLAYFAIR EXAMPLE";
-    // Bản rõ cố định để chạy cùng khóa mẫu.
+
     private const string SamplePlaintext = "HIDE THE GOLD IN THE TREE STUMP";
 
-    // Ô nhập khóa bám mép trên của ô bố cục. AccessibleName là tên mà trình đọc màn hình dùng.
-    // readonly giữ tham chiếu đến cùng một TextBox, còn nội dung Text của nó vẫn thay đổi được.
     private readonly TextBox keyBox = new() { Dock = DockStyle.Top, AccessibleName = "Khóa Playfair" };
 
-    // Ô để người dùng nhập bản rõ khi mã hóa hoặc bản mã khi giải mã.
     private readonly TextBox inputBox = new()
     {
         // Cho nhập nhiều dòng, có thanh cuộn dọc và lấp đầy ô bố cục.
         Multiline = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill,
-        // Tên mô tả ô nhập cho công cụ trợ năng.
         AccessibleName = "Văn bản đầu vào"
     };
 
-    // Ô hiển thị kết quả do chương trình tạo.
     private readonly TextBox outputBox = new()
     {
-        // Kết quả có thể xuống dòng và cuộn dọc. ReadOnly cho phép đọc và sao chép nhưng không cho gõ sửa.
         Multiline = true, ScrollBars = ScrollBars.Vertical, ReadOnly = true, Dock = DockStyle.Fill,
-        // Tên mô tả ô kết quả cho công cụ trợ năng.
         AccessibleName = "Kết quả Playfair"
     };
 
     // Ô hiển thị các cặp chữ mà thuật toán nhận vào, ví dụ HI DE TH.
     private readonly TextBox pairsBox = new()
     {
-        // Ô chiếm toàn bộ vùng dành cho nó, có thể cuộn dọc và chỉ cho đọc.
+       
         Multiline = true, ScrollBars = ScrollBars.Vertical, ReadOnly = true, Dock = DockStyle.Fill,
-        // Tên mô tả ô hiển thị cặp chữ cho công cụ trợ năng.
+        
         AccessibleName = "Các cặp đầu vào"
     };
 
-    // Nhãn thông báo lấp đầy ô bố cục, căn giữa theo chiều dọc và sát trái theo chiều ngang.
+    // Nhãn thông báo lấp đầy ô bố cục
     private readonly Label message = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
+
     // Dành chỗ cho 25 nhãn của bảng 5×5. BuildDetails sẽ tạo nhãn thật cho từng phần tử.
     private readonly Label[] squareCells = new Label[PlayfairCipher.SquareSize * PlayfairCipher.SquareSize];
 
-    // Constructor chạy khi MainForm tạo một PlayfairView để gắn vào tab Playfair.
+    /*
+     * Cột 0, hàng 0: BuildForm() tạo vùng bên trái, gồm ô nhập khóa, văn bản, nút bấm và kết quả. Vùng này rộng 68%.
+     * Cột 1, hàng 0: BuildDetails() tạo vùng bên phải, gồm bảng khóa 5×5 và các cặp chữ. Vùng này rộng 32%.
+     */
     internal PlayfairView()
     {
-        // Bảng bố cục ngoài cùng chia giao diện thành vùng thao tác và vùng minh họa.
+
         var layout = new TableLayoutPanel
         {
-            // Lấp đầy tab, chừa lề 16 ở mỗi cạnh và bố trí hai cột trong một hàng.
+            
             Dock = DockStyle.Fill, Padding = new Padding(16), ColumnCount = 2, RowCount = 1
         };
-        // Cột trái dùng 68% chiều rộng dành cho các ô nhập, nút bấm và kết quả.
+
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 68));
-        // Cột phải dùng 32% chiều rộng dành cho bảng khóa và các cặp chữ.
+  
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32));
         // Hàng duy nhất chiếm toàn bộ chiều cao còn lại bên trong lề.
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
